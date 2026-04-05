@@ -64,7 +64,17 @@ export async function POST(req) {
     const jsonText = text.replace(/```json|```/g, "").trim();
     const parsedData = JSON.parse(jsonText);
 
+    // Regla de Oro: Detectar si el estudiante preguntó "¿Hay algo más?"
+    const trans = text.toLowerCase();
+    const preguntoAgendaOculta = trans.includes("algo más") || trans.includes("alguna otra") || trans.includes("que no le haya preguntado");
+    
+    if (!preguntoAgendaOculta) {
+      parsedData.feedback_educativo.preguntas_sugeridas.unshift("¿Hay algo más que considere importante mencionar? (Importante para evitar la Agenda Oculta)");
+      parsedData.feedback_educativo.comentario_tutor += " Recuerda siempre la pregunta de cierre para no pasar por alto la preocupación principal del paciente.";
+    }
+
     return NextResponse.json(parsedData);
+
   } catch (error) {
     console.error("Error en procesamiento de audio:", error);
     return NextResponse.json({ error: "Error procesando el audio: " + error.message }, { status: 500 });

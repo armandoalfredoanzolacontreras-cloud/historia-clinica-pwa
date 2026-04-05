@@ -9,8 +9,10 @@ export default function Home() {
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
   const [timer, setTimer] = useState(0);
+  const [showTips, setShowTips] = useState(false);
 
   const mediaRecorderRef = useRef(null);
+
   const chunksRef = useRef([]);
   const timerRef = useRef(null);
 
@@ -111,24 +113,48 @@ export default function Home() {
       </header>
 
       {!result && !isProcessing && (
-        <div className="recorder-card">
-          <button
-            className={`btn-circle ${isRecording ? "recording" : ""}`}
-            onClick={isRecording ? stopRecording : startRecording}
-          >
-            {isRecording ? <Square fill="white" /> : <Mic size={32} />}
-          </button>
-          <div className="status-text">
-            {isRecording ? (
-              <p style={{ color: "#ef4444", fontWeight: "bold" }}>
-                Grabando... {formatTime(timer)}
-              </p>
-            ) : (
-              <p>Presiona para iniciar la grabación de la consulta simulada.</p>
+        <>
+          <div className="recorder-card">
+            <button
+              className={`btn-circle ${isRecording ? "recording" : ""}`}
+              onClick={isRecording ? stopRecording : startRecording}
+            >
+              {isRecording ? <Square fill="white" /> : <Mic size={32} />}
+            </button>
+            <div className="status-text">
+              {isRecording ? (
+                <p style={{ color: "#ef4444", fontWeight: "bold" }}>
+                  Grabando... {formatTime(timer)}
+                </p>
+              ) : (
+                <p>Presiona para iniciar la grabación de la consulta simulada.</p>
+              )}
+            </div>
+          </div>
+
+          <div style={{ marginTop: "2rem", textAlign: "center" }}>
+            <button 
+              onClick={() => setShowTips(!showTips)}
+              style={{ background: "#eef4ff", color: "#0056b3", border: "1px solid #0056b3", padding: "0.8rem 1.5rem", borderRadius: "2rem", cursor: "pointer", display: "flex", alignItems: "center", gap: "0.5rem", margin: "0 auto" }}
+            >
+              <GraduationCap size={20} />
+              {showTips ? "Ocultar Guía de Semiología" : "Ver Tips de Semiología para hoy"}
+            </button>
+
+            {showTips && (
+              <div className="feedback-card" style={{ textAlign: "left", marginTop: "1rem", borderStyle: "dashed" }}>
+                <h3 style={{ marginBottom: "0.5rem" }}>💡 Recordatorio de Semiología:</h3>
+                <ul style={{ fontSize: "0.9rem", color: "#475569" }}>
+                  <li><strong>ALICIA</strong> para el dolor: Antigüedad, Localización, Irradiación, Carácter, Intensidad, Atenuantes.</li>
+                  <li><strong>Filiación</strong>: Edad, ocupación, lugar de origen.</li>
+                  <li><strong>Pregunta de Cierre (Agenda Oculta)</strong>: Siempre pregunta "¿Hay algo más que considere importante?".</li>
+                </ul>
+              </div>
             )}
           </div>
-        </div>
+        </>
       )}
+
 
       {isProcessing && (
         <div className="recorder-card">
